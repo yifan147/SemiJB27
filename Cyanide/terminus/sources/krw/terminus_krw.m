@@ -1194,9 +1194,15 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         return nil;
     }
     uint32_t sourceSubtype = Read32(data, 8);
+    // zero_h18_template is the source-subtype-11 H18 seed; it is retargeted
+    // to the profile's HWX subtype (A15/5 included) just like the subtype-7
+    // generic carriers.
+    BOOL retargetableH18Seed =
+        sourceSubtype == 11 && [name isEqualToString:@"zero_h18_template"];
     if (Read32(data, 0) != 0xbeefface || Read32(data, 4) != 0x80 ||
         !_profile->hwxCPUSubtype ||
-        (sourceSubtype != 7 && sourceSubtype != _profile->hwxCPUSubtype)) {
+        (sourceSubtype != 7 && sourceSubtype != _profile->hwxCPUSubtype &&
+         !retargetableH18Seed)) {
         [self fail:[NSString stringWithFormat:@"template %@ header mismatch", name]
               code:10 error:error];
         return nil;

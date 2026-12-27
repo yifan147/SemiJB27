@@ -610,8 +610,10 @@ static const KRWTargetProfile kProfiles[] = {
     // (textExecBase verified: __TEXT_EXEC+0x400 == 0xd503201f14000a49).
     // 24A437 ANE kext geometry differs from 24B156: read sink 237/238,
     // write 93/94, readPostObjectLinkOffset 0x2710 (same kext family as
-    // 24A446/24A94425). Capabilities 0xbff follows the 24B156 A15 row
-    // (generic subtype-7 carriers retargeted to subtype 5).
+    // 24A446/24A94425). Read/write/exact carriers stay the generic subtype-7
+    // templates retargeted to subtype 5; the zero carrier is the H18 two-map
+    // template (source subtype 11, also retargeted) because the one-map
+    // generic zero left the target loaded=1 with a parser ID on-device.
     // NOT runtime-validated on hardware yet.
     {
         .identifier = "iphone14,7-24A437",
@@ -658,10 +660,15 @@ static const KRWTargetProfile kProfiles[] = {
         .exactWriteTemplate = "write_exact6_template",
         .exactWriteTemplateSize = 81920,
         .exactWriteTemplateSHA256 = "8c176a4379c7c7ad30558ba5452c3f1f573f7b3bb430ddff48ae14a08cc8b636",
-        .zeroTemplate = "zero_template",
-        .zeroTemplateSize = 65536,
-        .zeroTemplateSHA256 = "2b75edc7f48c90260ede274c2934d835d4e3f9b918fd11e82a9aca9c5af44d63",
-        .zeroMapCount = 1,
+        // H18 two-map zero carrier (same geometry as 24A446 A15/A16 rows):
+        // the one-map generic zero_template loads successfully on A15 27.0 and
+        // leaves a parser ID in the target, so zero64's post-store-reject
+        // contract cannot be met. The 24A446 profile for this exact kernel
+        // uses zero_h18_template (zero planes 105/106).
+        .zeroTemplate = "zero_h18_template",
+        .zeroTemplateSize = 81920,
+        .zeroTemplateSHA256 = "c12e9328a4a7a0c16a402ad9a9706ba77c3a480853ebaab8f4db116c8747b83d",
+        .zeroMapCount = 2,
     },
 };
 
