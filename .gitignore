@@ -96,3 +96,6 @@ logs/
 !Cyanide/docs/
 !Cyanide/docs/*.h
 !Cyanide/docs/*.m
+
+# Exact-build kernelcaches bundled for offline KASLR disclosure
+!Cyanide/terminus/resources/kernelcache.iphone14,7-24A437
